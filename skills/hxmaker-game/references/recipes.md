@@ -79,6 +79,7 @@ class MainView extends UILoadScene {
 ```
 - `onLoaded()` 之前不要访问控件；`titleLabel`、`startBtn` 等成员由宏按 XML 的 `id` 生成。
 - 运行时新增控件：直接 `addChild(new Label("..."))` 并设 `x/y`；需要锚点定位时 `label.layoutData = AnchorLayoutData.bottomCenter(24, 0)`。
+- XML 界面层与玩法逻辑分离的完整例子（HUD、开始/结束浮层、按钮回调、`visible` 切换、进度条式更新）见仓库 `examples/snake/`：`MainView` 只负责显示与回调，规则全部在 `GameStage` 里。
 
 ## 2. 键盘控制角色移动（轮询）
 

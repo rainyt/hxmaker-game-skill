@@ -175,7 +175,12 @@ try {
   }
   if (args.eval) {
     const r = await send('Runtime.evaluate', { expression: args.eval, returnByValue: true, awaitPromise: true });
-    summary.evalResult = r.result?.value ?? r.result?.description ?? null;
+    if (r.exceptionDetails) {
+      summary.console.push({ type: 'eval-error', text: r.exceptionDetails.exception?.description || r.exceptionDetails.text || 'eval failed' });
+      summary.evalResult = null;
+    } else {
+      summary.evalResult = r.result?.value ?? r.result?.description ?? null;
+    }
   }
   const shot = await send('Page.captureScreenshot', { format: 'png' });
   fs.writeFileSync(summary.screenshot, Buffer.from(shot.data, 'base64'));

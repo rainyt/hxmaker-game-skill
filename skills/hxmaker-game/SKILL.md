@@ -23,7 +23,12 @@ ENGINE=$(haxelib libpath hxmaker | head -1)          # 引擎根目录（含 src
 BACKEND=$(haxelib libpath hxmaker-openfl | head -1)  # OpenFL 后端（HxmakerApplication、Engine 在这里）
 ls "$ENGINE/doc"                                      # 官方文档
 ```
-查 API 示例：`grep -n "public var\|public function" "$ENGINE/src/hx/display/Label.hx"`
+查 API：
+```bash
+bash <skill>/scripts/api-lookup.sh Label          # 列出 hx/display/Label.hx 的公开成员
+bash <skill>/scripts/api-lookup.sh Label stroke   # 只找成员名含 stroke 的声明
+grep -rn "关键字" "$ENGINE/src/hx" | head -20      # 按关键字搜整个源码
+```
 
 ## 标准工作流
 
@@ -72,7 +77,7 @@ MyGame/
 - 设计分辨率在 `Main.hx` 的 `init(GameStage, 1920, 1080)`；窗口大小由 `project.xml` 的 `<window width height>` 控制，两者独立。
 - 资源放 `assets/`，配置里 `<assets path="assets" rename="assets" embed="false" />`，代码与 XML 里用 `"assets/..."` 路径。
 - 编译产物在 `Export/html5/bin/`，不要把 `Export/`、`verify*.png`、`.hxmaker-build.log` 提交进 Git。
-- 两个可直接运行的完整示例：`<skill>/../../examples/catch-game/`（接金币小游戏）与 `<skill>/../../examples/ui-kit/`（XML 组件演示）；仓库地址 https://github.com/rainyt/hxmaker-game-skill 。
+- 可直接运行的完整示例（仓库内）：`<skill>/../../examples/snake/`（贪吃蛇：XML 界面层 + 玩法逻辑 + 存档 + 状态验证）、`examples/catch-game/`（接金币）、`examples/ui-kit/`（XML 组件演示）；仓库地址 https://github.com/rainyt/hxmaker-game-skill 。
 
 ## 交付前硬性检查
 

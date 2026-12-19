@@ -1,7 +1,7 @@
 # 引擎资料地图
 
 引擎根目录：`ENGINE=$(haxelib libpath hxmaker | head -1)`；后端：`BACKEND=$(haxelib libpath hxmaker-openfl | head -1)`。
-查 API 的最短路径：`grep -n "public var\|public function" "$ENGINE/src/hx/<包>/<类>.hx"`。
+查 API 的最短路径：`bash <skill>/scripts/api-lookup.sh <类名> [成员关键字]`（列出源码里的公开声明，类名支持模糊匹配）；或直接 `grep -n "public var\|public function" "$ENGINE/src/hx/<包>/<类>.hx"`。
 
 ## 官方文档（`$ENGINE/doc/`）
 

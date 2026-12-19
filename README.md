@@ -25,6 +25,7 @@ skills/hxmaker-game/
     3d.md                      # 3D 主场景（可选，-Dhxmaker_3d）
   scripts/
     env-check.sh               # 环境检查，输出 haxelib libpath
+    api-lookup.sh              # 按类名查引擎源码公开成员（api-lookup.sh Label stroke）
     scaffold.sh                # 创建新项目
     build.sh                   # 编译 html5（自动处理 Apple Silicon 上 lime 架构回退）
     verify.sh                  # 无头验证：截图 + console/异常/失败请求
@@ -61,6 +62,7 @@ cd hxmaker-game-skill
 S=~/.claude/skills/hxmaker-game/scripts
 
 bash "$S/env-check.sh"                          # 检查 haxe / haxelib / node / Chrome / 引擎路径
+bash "$S/api-lookup.sh" Label                     # 查某个类的公开 API（第二个参数可按成员名过滤）
 bash "$S/scaffold.sh" MyGame                    # 在当前目录创建 MyGame（可加第 3、4 参数指定设计宽高）
 bash "$S/build.sh" MyGame                       # 编译 html5 到 MyGame/Export/html5/bin
 bash "$S/verify.sh" MyGame --out MyGame/shot.png --wait 2500

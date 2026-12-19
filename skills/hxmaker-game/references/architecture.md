@@ -5,6 +5,7 @@
 ## 按规模选结构
 
 - **很小（一个玩法，< 500 行代码）**：全部写在 `GameStage` 里即可——`onStageInit()` 搭界面与节点，`onUpdate(dt)` 处理输入/逻辑/同步，参考 `recipes.md` 第 0、2 节和仓库 `examples/catch-game/Source/GameStage.hx`。
+- **界面与规则分离的最小范例**：仓库 `examples/snake/`（`MainView` 管 XML 的 HUD 与开始/结束浮层，`GameStage` 管状态机与玩法逻辑，`Storage` 存最高分，点击/等待后可用 `trace` 断言状态流转）。
 - **中小型（多个界面/回合/关卡）**：`GameStage` 只做壳，负责启动和切换；每个界面是一个 `UILoadScene`（XML 绑定）或 `Scene`；把规则、数值、生成器拆成不继承显示对象的普通 `game/*.hx` 类。
 - **需要流程管理**：用 `hx.procedure.ProcedureManager`（`ProcedureBase` + `switchProcedure`）管理 启动→菜单→游戏中→结算 这类状态；它不依赖显示对象，引擎每帧自动 `update(dt)`。
 

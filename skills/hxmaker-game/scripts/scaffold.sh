@@ -39,9 +39,13 @@ replace_in_file "s/{{PROJECT_NAME}}/$NAME/g" "$DEST/project.xml"
 replace_in_file "s/{{PROJECT_NAME}}/$NAME/g" "$DEST/AGENTS.md"
 replace_in_file "s/{{PACKAGE_NAME}}/$PKG/g" "$DEST/project.xml"
 replace_in_file "s/init(GameStage, 1920, 1080)/init(GameStage, $WIDTH, $HEIGHT)/" "$DEST/Source/Main.hx"
+# 竖屏设计时把预览窗口也换成竖屏，保持与设计比例一致
+if [ "$WIDTH" -lt "$HEIGHT" ]; then
+	replace_in_file 's/<window width="1280" height="720" /<window width="720" height="1280" /' "$DEST/project.xml"
+fi
 
 echo "已创建项目: $DEST"
-echo "  project.xml            OpenFL 项目配置（窗口 1280x720，可改窗口尺寸）"
+if [ "$WIDTH" -lt "$HEIGHT" ]; then echo "  project.xml            OpenFL 项目配置（预览窗口 720x1280，可改窗口尺寸）"; else echo "  project.xml            OpenFL 项目配置（预览窗口 1280x720，可改窗口尺寸）"; fi
 echo "  Source/Main.hx         入口，设计分辨率 ${WIDTH}x${HEIGHT}"
 echo "  Source/GameStage.hx    主舞台（onStageInit / onUpdate）"
 echo "  Source/ui/MainView.hx  XML 绑定界面"
