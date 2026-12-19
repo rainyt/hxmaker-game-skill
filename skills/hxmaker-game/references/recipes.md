@@ -283,9 +283,6 @@ class GameStage extends Stage {
 		var count = 0;
 		timerId = Timer.getInstance().setInterval(() -> label.data = Std.string(++count), 0.5);
 
-		// 音效：需先通过 Assets 加载 assets/audio/click.mp3
-		// SoundManager.getInstance().playEffect("click");
-		// SoundManager.getInstance().playBGMSound("bgm");
 	}
 
 	override function onRemoveToStage():Void {
@@ -294,6 +291,37 @@ class GameStage extends Stage {
 	}
 }
 ```
+
+### 音效（已验证）
+
+`SoundManager.playEffect(id)` 按名称从 `UIManager.getSound(id)` 取音效，所以要先 `Assets.loadSound(path)` 加载并在完成回调里 `UIManager.bindAssets(assets)`：
+
+```haxe
+import hx.assets.AssetObject;
+import hx.assets.Assets;
+import hx.display.Stage;
+import hx.ui.UIManager;
+import hx.utils.SoundManager;
+
+class AudioStage extends Stage {
+	override function onStageInit():Void {
+		super.onStageInit();
+		var assets = new Assets();
+		assets.loadSound("assets/audio/click.wav"); // 名称自动取 "click"；mp3/ogg/wav 均可
+		assets.onComplete((result:AssetObject<Assets>) -> {
+			UIManager.bindAssets(assets);
+			SoundManager.getInstance().playEffect("click");                    // 播放已加载音效
+			// SoundManager.getInstance().playEffectFromPath("assets/audio/click.wav"); // 也可以直接按路径播放
+			// SoundManager.getInstance().playBGMSound("bgm");                  // 背景音乐，同样需先加载绑定
+			trace("SOUND_PLAYED");
+		});
+		assets.onError((err) -> trace("SOUND_ERROR"));
+		assets.start();
+	}
+}
+```
+- 上面这段在无头 Chrome（静音模式）里实测 `onComplete` 正常触发、`playEffect` 与 `playEffectFromPath` 不抛异常；真正的声音效果需要在自己机器上听。
+- 也可以不用 `Assets` 直接 `SoundManager.getInstance().playEffectFromPath("assets/audio/click.mp3")`（内部按路径加载播放）。
 
 ## 7. 关键帧动画（TimelineAnimate）
 
