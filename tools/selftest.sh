@@ -94,6 +94,26 @@ else
 	bad "ui-kit 编译"; tail -10 "$TMP/uikit-build.log"
 fi
 
+echo "== 8. 示例项目 snake（XML 浮层 + 点击开始 + 进食 + 结算） =="
+if bash "$S/build.sh" "$ROOT/examples/snake" > "$TMP/snake-build.log" 2>&1; then
+	ok "snake 编译成功"
+	bash "$S/verify.sh" "$ROOT/examples/snake" --out "$TMP/snake-menu.png" --wait 900 > "$TMP/snake-menu.json" 2>&1 || true
+	bash "$S/verify.sh" "$ROOT/examples/snake" --out "$TMP/snake-play.png" --wait 200 --click 640,454 --click-wait 800 > "$TMP/snake-play.json" 2>&1 || true
+	bash "$S/verify.sh" "$ROOT/examples/snake" --out "$TMP/snake-over.png" --wait 200 --click 640,454 --click-wait 2600 > "$TMP/snake-over.json" 2>&1 || true
+	if grep -q '"ok": true' "$TMP/snake-menu.json" && grep -q '"ok": true' "$TMP/snake-play.json" && grep -q 'SNAKE_EAT: 10' "$TMP/snake-play.json"; then
+		ok "snake 开始界面正常，点击开始后蛇吃到金币得 10 分"
+	else
+		bad "snake 开始/进行中状态"; grep -h 'exceptions' -A2 "$TMP/snake-menu.json" "$TMP/snake-play.json" | head
+	fi
+	if grep -q '"ok": true' "$TMP/snake-over.json" && grep -q 'SNAKE_GAME_OVER: 10' "$TMP/snake-over.json"; then
+		ok "snake 撞墙后进入游戏结束并输出结算分数"
+	else
+		bad "snake 游戏结束状态"; grep -h 'exceptions' -A2 "$TMP/snake-over.json" | head
+	fi
+else
+	bad "snake 编译"; tail -10 "$TMP/snake-build.log"
+fi
+
 echo ""
 echo "自检结束：通过 $pass 项，失败 $fail 项"
 [ "$fail" -eq 0 ]

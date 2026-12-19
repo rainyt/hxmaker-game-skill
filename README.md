@@ -67,19 +67,20 @@ bash "$S/verify.sh" MyGame --out MyGame/shot.png --wait 2500
 bash "$S/verify.sh" MyGame --out MyGame/click.png --click 105,133   # 点击后再截图
 ```
 
-`verify.sh` 参数：`--out` 截图路径、`--wait` 加载后等待毫秒、`--width/--height` 窗口尺寸、`--click X,Y` 先点击一次、`--hold KeyD:600` 按住某键指定毫秒后松开、`--eval "js"` 页面求值、`--query "?a=1"`。输出 JSON，`ok`、`exceptions`、`failedRequests` 一目了然；无头浏览器可通过 `CHROME_PATH` 指定。
+`verify.sh` 参数：`--out` 截图路径、`--wait` 加载后等待毫秒、`--width/--height` 窗口尺寸、`--click X,Y` 先点击一次、`--click-wait` 点击后等待毫秒、`--hold KeyD:600` 按住某键指定毫秒后松开、`--eval "js"` 页面求值、`--query "?a=1"`。输出 JSON，`ok`、`exceptions`、`failedRequests` 一目了然；无头浏览器可通过 `CHROME_PATH` 指定。
 
 ## 示例项目
 
 - [`examples/catch-game/`](examples/catch-game/)：接金币小游戏，只用 `Quad`/`Label`、键盘控制、碰撞计分、游戏结束与重开，已用无头验证确认可运行。
 - [`examples/ui-kit/`](examples/ui-kit/)：XML 组件演示，覆盖 HBox、Button、居中面板、InputLabel、Stack 分页、Scroll、Graphics 矢量与点击绑定。
+- [`examples/snake/`](examples/snake/)：贪吃蛇，演示 XML 界面层（HUD、开始/结束浮层）与 Haxe 玩法逻辑分离、Storage 最高分、`--click-wait` 验证状态流转。
 
 ## 自检
 
 ```bash
 bash tools/selftest.sh
 ```
-在临时目录跑通：环境检查 → 脚手架 → 编译 → 无头验证（初始画面、点击按钮后画面变化）→ 示例项目（编译、按键输入、点击切换页面生效），共 10 项检查。
+在临时目录跑通：环境检查 → 脚手架 → 编译 → 无头验证（初始画面、点击按钮后画面变化）→ 示例项目（编译、按键输入、点击切换页面、贪吃蛇进食与结算），共 13 项检查。
 
 ## 环境要求
 

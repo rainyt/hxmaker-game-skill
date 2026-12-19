@@ -36,6 +36,7 @@ bash <skill>/scripts/verify.sh <项目目录> --out shot.png --wait 2500
 | `--wait <毫秒>` | 页面加载后等待多久再截图（默认 2000；有资源加载/定时器时加大） |
 | `--width <n>` `--height <n>` | 窗口 CSS 像素（默认 1280×720）。设计分辨率 1920×1080 时缩放比 0.6667，点击坐标 = 设计坐标 × 0.6667 |
 | `--click X,Y` | 先等待再在 (X,Y) 派发一次鼠标左键点击，然后截图。可用来验证按钮回调 |
+| `--click-wait <毫秒>` | 点击后再等多久截图（默认 `min(--wait, 800)`）。验证“点击后经过一段时间”的状态变化时加它，如点击开始后等 3000ms 看结算界面 |
 | `--hold Key:毫秒` | 按住某个键指定毫秒后松开（可重复传入，按顺序执行）。键名：`KeyA`…`KeyZ`、`Digit0`…`Digit9`、`ArrowLeft/Right/Up/Down`、`Space`、`Enter`、`Escape` 等。用于验证键盘控制，如 `--hold KeyD:600` |
 | `--eval "<js>"` | 在页面里求值一个表达式，结果放在输出的 `evalResult` |
 | `--query "?a=1"` | 追加到 URL 的查询串 |

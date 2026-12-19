@@ -23,14 +23,15 @@ const MIME = {
 };
 
 function parseArgs(argv) {
-  const args = { dir: 'Export/html5/bin', out: 'verify.png', wait: 2000, width: 1280, height: 720, scale: 1, click: null, query: '', eval: null, hold: [] };
+  const args = { dir: 'Export/html5/bin', out: 'verify.png', wait: 2000, width: 1280, height: 720, scale: 1, click: null, clickWait: null, query: '', eval: null, hold: [] };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     if (!k.startsWith('--')) continue;
-    const key = k.slice(2);
+    // 支持 --click-wait 这类连字符参数，映射为 clickWait
+    const key = k.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
     if (key === 'help') { args.help = true; continue; }
     const v = argv[++i];
-    if (key === 'wait' || key === 'width' || key === 'height' || key === 'scale') args[key] = Number(v);
+    if (key === 'wait' || key === 'width' || key === 'height' || key === 'scale' || key === 'clickWait') args[key] = Number(v);
     else if (key === 'hold') args.hold.push(v);
     else args[key] = v;
   }
@@ -38,7 +39,7 @@ function parseArgs(argv) {
 }
 const args = parseArgs(process.argv.slice(2));
 if (args.help) {
-  console.log(`用法: node verify.mjs [--dir Export/html5/bin] [--out verify.png] [--wait 2000] [--width 1280] [--height 720] [--scale 1] [--click X,Y] [--hold KeyD:600] [--query "?a=1"] [--eval "js expression"]`);
+  console.log(`用法: node verify.mjs [--dir Export/html5/bin] [--out verify.png] [--wait 2000] [--width 1280] [--height 720] [--scale 1] [--click X,Y] [--click-wait 800] [--hold KeyD:600] [--query "?a=1"] [--eval "js expression"]`);
   process.exit(0);
 }
 const rootDir = path.resolve(args.dir);
@@ -160,7 +161,7 @@ try {
     const [x, y] = String(args.click).split(',').map(Number);
     await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: x * args.scale, y: y * args.scale, button: 'left', clickCount: 1 });
     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x * args.scale, y: y * args.scale, button: 'left', clickCount: 1 });
-    await sleep(600);
+    await sleep(args.clickWait != null ? args.clickWait : Math.min(args.wait, 800));
   }
   for (const spec of args.hold) {
     // --hold KeyD:600 表示按住 KeyD 600 毫秒后松开（可重复传入，按顺序执行）
