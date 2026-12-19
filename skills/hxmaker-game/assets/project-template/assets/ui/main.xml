@@ -1,0 +1,14 @@
+<Box width="100%" height="100%">
+	<Quad width="100%" height="100%" color="0x1b2230"/>
+	<Label id="titleLabel" left="48" top="40" width="900" height="56"
+	       text="Hxmaker 示例界面" fontSize="40" color="0xFFFFFF"/>
+	<Label id="scoreLabel" left="48" top="108" width="600" height="36"
+	       text="得分：0" fontSize="24" color="0xFFD166"/>
+	<!-- Button 未设置 src 皮肤时只显示文字，用 Quad 垫底即可得到一个可见按钮 -->
+	<Quad left="48" top="168" width="220" height="64" color="0x2f6fed"/>
+	<Button id="startBtn" left="48" top="168" width="220" height="64"
+	        text="开始游戏" fontSize="24" color="0xFFFFFF"/>
+	<Label id="hintLabel" right="48" bottom="24" width="760" height="32"
+	       text="没有图片素材时，用 Quad、Graphics、Label 就能搭出可玩的界面"
+	       fontSize="18" color="0x9FB3C8"/>
+</Box>
