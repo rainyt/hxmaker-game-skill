@@ -1,0 +1,65 @@
+<Box width="100%" height="100%">
+	<Quad width="100%" height="100%" color="0x1b2230"/>
+	<Label id="titleLabel" left="40" top="24" width="900" height="48"
+	       text="XML 组件演示" fontSize="36" color="0xffffff"/>
+
+	<!-- 顶部 HBox：等宽块 + 按钮 -->
+	<HBox left="40" top="96" width="720" height="56" gap="16">
+		<Quad width="180" height="56" color="0x2f6fed"/>
+		<Button id="btnA" width="180" height="56" text="按钮 A" fontSize="22" color="0xffffff"/>
+		<Button id="btnB" width="180" height="56" text="按钮 B" fontSize="22" color="0xffffff"/>
+	</HBox>
+
+	<!-- 居中面板：锚点 centerX/centerY + 百分比填充的 Quad -->
+	<Box centerX="0" centerY="0" width="560" height="240">
+		<Quad width="100%" height="100%" color="0x243044"/>
+		<Label id="panelTitle" left="24" top="20" width="512" height="36"
+		       text="居中面板" fontSize="28" color="0xffd166"/>
+		<Label id="panelBody" left="24" top="68" width="512" height="120"
+		       text="width=&quot;100%&quot; 的 Quad 会撑满这个 560×240 的面板，文字在浅色区域里换行。这是一段用来测试 wordWrap 的较长文本。"
+		       fontSize="22" color="0xcfd8e3"/>
+	</Box>
+
+	<!-- 输入框 + 垫底背景 -->
+	<Quad left="40" bottom="40" width="360" height="48" color="0x243044"/>
+	<InputLabel id="nameInput" left="40" bottom="40" width="360" height="48"
+	            text="" placeholder="请输入昵称" fontSize="22" color="0xffffff" placeholderColor="0x8898a8"/>
+
+	<!-- Stack 多页容器（默认显示第一页，可通过 currentId/currentIndex 切换） -->
+	<Stack id="pages" currentId="pageA" right="40" top="96" width="360" height="220">
+		<Box id="pageA" width="100%" height="100%">
+			<Quad width="100%" height="100%" color="0x1f6f5c"/>
+			<Label left="20" top="20" width="320" height="32" text="第一页" fontSize="24" color="0xffffff"/>
+		</Box>
+		<Box id="pageB" width="100%" height="100%">
+			<Quad width="100%" height="100%" color="0x7a4b1f"/>
+			<Label left="20" top="20" width="320" height="32" text="第二页" fontSize="24" color="0xffffff"/>
+		</Box>
+	</Stack>
+
+	<!-- Scroll 滚动容器：内容可以超出可视区 -->
+	<Quad right="40" bottom="40" width="360" height="180" color="0x243044"/>
+	<Scroll id="scroller" right="40" bottom="40" width="360" height="180" scrollYEnable="true" scrollXEnable="false">
+		<Box y="0" width="340" height="60">
+			<Quad width="340" height="56" color="0x355070"/>
+			<Label x="12" y="14" width="300" height="28" text="列表项 1" fontSize="20" color="0xffffff"/>
+		</Box>
+		<Box y="64" width="340" height="60">
+			<Quad width="340" height="56" color="0x2f6fed"/>
+			<Label x="12" y="14" width="300" height="28" text="列表项 2" fontSize="20" color="0xffffff"/>
+		</Box>
+		<Box y="128" width="340" height="60">
+			<Quad width="340" height="56" color="0x355070"/>
+			<Label x="12" y="14" width="300" height="28" text="列表项 3" fontSize="20" color="0xffffff"/>
+		</Box>
+	</Scroll>
+
+	<!-- 矢量图形：X 图标 + 多边形徽章 -->
+	<Graphics id="closeIcon" right="56" centerY="0" width="64" height="64"
+	          viewBox="0 0 24 24" color="0xffffff" strokeWidth="2.4" d="M6 6 L18 18 M18 6 L6 18"/>
+	<Graphics id="plate" left="40" top="180" width="280" height="72" viewBox="0 0 280 72">
+		<Polygon points="12,1 279,1 267,71 1,71" fill="0x171a20" stroke="0xd9b875" strokeWidth="2"/>
+		<Circle cx="38" cy="36" r="14" fill="none" stroke="0xd9b875" strokeWidth="2"/>
+		<Rect x="70" y="24" width="160" height="24" radius="6" fill="0x2f6fed"/>
+	</Graphics>
+</Box>

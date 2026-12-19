@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hxmaker-game-skill 示例游戏</title>
+<style>
+  body { margin: 0; min-height: 100vh; background: #10141c; color: #e8edf4; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  h1 { font-size: 34px; margin: 0 0 8px; }
+  p { color: #9fb3c8; margin: 0 0 28px; }
+  .grid { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; padding: 0 16px; }
+  a.card { display: block; width: 280px; padding: 22px 24px; border-radius: 14px; background: #1b2230; color: inherit; text-decoration: none; border: 1px solid #2a3547; transition: border-color .15s, transform .15s; }
+  a.card:hover { border-color: #2f6fed; transform: translateY(-2px); }
+  .tag { display: inline-block; font-size: 12px; color: #8be9fd; border: 1px solid #2a4a5c; border-radius: 999px; padding: 1px 10px; margin-bottom: 10px; }
+  .name { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .desc { color: #9fb3c8; font-size: 14px; line-height: 1.6; }
+  footer { margin-top: 28px; color: #65758a; font-size: 13px; }
+  code { color: #ffd166; }
+</style>
+</head>
+<body>
+  <h1>hxmaker-game-skill 示例游戏</h1>
+  <p>用 Claude Code 技能 hxmaker-game 开发并验证的三个可玩示例（Haxe + Hxmaker，HTML5 构建）</p>
+  <div class="grid">
+    <a class="card" href="snake/">
+      <span class="tag">推荐先玩</span>
+      <div class="name">贪吃蛇</div>
+      <div class="desc">方向键 / WASD 转向，空格暂停，R 重开。吃到金币 +10 分并加速，撞墙或撞到自己结束，最高分自动存档。</div>
+    </a>
+    <a class="card" href="catch-game/">
+      <span class="tag">键盘操作</span>
+      <div class="name">接金币</div>
+      <div class="desc">按 A / D 或 ← / → 移动篮子接住落下的金币，每接一个 +1 分并加快节奏，漏掉 3 个游戏结束，按 R 重开。</div>
+    </a>
+    <a class="card" href="ui-kit/">
+      <span class="tag">XML 界面演示</span>
+      <div class="name">XML 组件演示</div>
+      <div class="desc">HBox、Button、居中面板、InputLabel、Stack 分页、Scroll 滚动、Graphics 矢量图形，点击「按钮 B」可切换分页和标题。</div>
+    </a>
+  </div>
+  <footer>源码：github.com/rainyt/hxmaker-game-skill · 建议桌面 Chrome / Edge / Safari 窗口 1280×720 以上</footer>
+</body>
+</html>
