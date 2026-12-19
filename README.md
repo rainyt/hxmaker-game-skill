@@ -69,6 +69,18 @@ bash "$S/verify.sh" MyGame --out MyGame/click.png --click 105,133   # 点击后�
 
 `verify.sh` 参数：`--out` 截图路径、`--wait` 加载后等待毫秒、`--width/--height` 窗口尺寸、`--click X,Y` 先点击一次、`--eval "js"` 页面求值、`--query "?a=1"`。输出 JSON，`ok`、`exceptions`、`failedRequests` 一目了然；无头浏览器可通过 `CHROME_PATH` 指定。
 
+## 示例项目
+
+- [`examples/catch-game/`](examples/catch-game/)：接金币小游戏，只用 `Quad`/`Label`、键盘控制、碰撞计分、游戏结束与重开，已用无头验证确认可运行。
+- [`examples/ui-kit/`](examples/ui-kit/)：XML 组件演示，覆盖 HBox、Button、居中面板、InputLabel、Stack 分页、Scroll、Graphics 矢量与点击绑定。
+
+## 自检
+
+```bash
+bash tools/selftest.sh
+```
+在临时目录跑通：环境检查 → 脚手架 → 编译 → 无头验证（初始画面、点击按钮后画面变化）→ 示例项目（编译、按键输入、点击切换页面生效），共 10 项检查。
+
 ## 环境要求
 
 - Haxe 4.x、haxelib；已安装并可用 `haxelib libpath hxmaker` 找到引擎源码
@@ -82,6 +94,7 @@ bash "$S/verify.sh" MyGame --out MyGame/click.png --click 105,133   # 点击后�
 - 引擎 API 变化后，优先更新 `references/api-quickref.md`、`references/pitfalls.md` 和 `assets/project-template/`；模板与 `recipes.md` 的片段都经过 `build.sh` + `verify.sh` 验证。
 - 新增玩法骨架前，先在真实项目里编译并用无头验证跑通，再写入 `recipes.md`。
 - `SKILL.md` 保持简短，细节放 `references/`，按需读取。
+- 修改脚本或模板后运行 `bash tools/selftest.sh` 确认端到端仍然通过。
 
 ## 许可
 

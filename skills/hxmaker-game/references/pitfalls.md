@@ -32,6 +32,10 @@
 - **XML 路径**：`UIBuilder.build("assets/ui/main.xml")` 在编译期从当前工作目录向上找 6 层，运行时按同一路径读 pack 后的 `assets/...`。因此构建要在项目根目录执行（`build.sh` 已 `cd` 到项目目录），且 `project.xml` 的 `<assets path="assets" rename="assets" .../>` 要与之一致。
 - **XML 里的 `src` 图片**：`<Image src="assets/ui/play.png"/>` 不会自动拼 XML 目录；按文件名（去目录去扩展名）查已加载位图，所以不同目录不要放同名图片。资源必须真实存在，否则运行时报加载失败。
 - **`UILoadScene` 的 `onLoaded()` 之前** 控件尚未创建，访问成员会得到 null 报错。
+- **`Stack` 默认不隐藏任何一页**：所有子页都会显示（后添加的盖在上面），且子页没有 `id` 时切换 `currentIndex` 不生效。写 `currentId="pageA"` 并给每页 `id` 与 `width="100%" height="100%"`。
+- **`Scroll` 的 XML 属性只有 `scrollXEnable` / `scrollYEnable`**；`backgroundColor` 等要在 Haxe 里设置，或用兄弟 `Quad` 垫底。
+- **`Button` 没设 `src` 皮肤时背景透明**：XML 里要配一个 `Quad` 垫底（或代码里 `btn.skin = {up: bitmapData}`），否则只能看到文字。
+- **在 `Box` 上用百分比宽高**前，父 `Box` 必须有确定的 `width/height`（Scene/UILoadScene 自带舞台尺寸；普通 `Box` 忘了设宽高时子项的 `100%` 会是 0）。
 
 ## C. 资源与构建
 

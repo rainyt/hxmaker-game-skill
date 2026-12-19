@@ -101,6 +101,84 @@
 - `points` 中可用 `w`、`h` 表示当前右/下边界，支持紧邻正负偏移，如 `points="1,1 w-12,1 w-1,12 w-1,h-1 1,h-1"`。
 - 复用时把带 viewBox 的 Graphics 单独存为同目录 `Close.xml`，用 `<xml:Close width="32" height="32" color="0xFF5555"/>` 引用。
 
+## 常见界面组合（已编译 + 无头运行验证，完整文件见仓库 `examples/ui-kit/`）
+
+```xml
+<Box width="100%" height="100%">
+	<Quad width="100%" height="100%" color="0x1b2230"/>
+	<Label id="titleLabel" left="40" top="24" width="900" height="48" text="XML 组件演示" fontSize="36" color="0xffffff"/>
+
+	<!-- 1. HBox：子项按顺序横排；Button 没写 src 皮肤时只有文字，用 Quad 垫底 -->
+	<HBox left="40" top="96" width="720" height="56" gap="16">
+		<Quad width="180" height="56" color="0x2f6fed"/>
+		<Button id="btnA" width="180" height="56" text="按钮 A" fontSize="22" color="0xffffff"/>
+	</HBox>
+
+	<!-- 2. 居中面板：centerX/centerY 相对父容器；子 Quad 100% 撑满 -->
+	<Box centerX="0" centerY="0" width="560" height="240">
+		<Quad width="100%" height="100%" color="0x243044"/>
+		<Label id="panelTitle" left="24" top="20" width="512" height="36" text="居中面板" fontSize="28" color="0xffd166"/>
+		<Label id="panelBody" left="24" top="68" width="512" height="120" text="长文本会自动换行。"
+		       fontSize="22" color="0xcfd8e3"/>
+	</Box>
+
+	<!-- 3. 输入框：用 Quad 垫底 -->
+	<Quad left="40" bottom="40" width="360" height="48" color="0x243044"/>
+	<InputLabel id="nameInput" left="40" bottom="40" width="360" height="48"
+	            text="" placeholder="请输入昵称" fontSize="22" color="0xffffff" placeholderColor="0x8898a8"/>
+
+	<!-- 4. Stack 多页切换：必须写 currentId，每页要有 id 和宽高 -->
+	<Stack id="pages" currentId="pageA" right="40" top="96" width="360" height="220">
+		<Box id="pageA" width="100%" height="100%">
+			<Quad width="100%" height="100%" color="0x1f6f5c"/>
+			<Label left="20" top="20" width="320" height="32" text="第一页" fontSize="24" color="0xffffff"/>
+		</Box>
+		<Box id="pageB" width="100%" height="100%">
+			<Quad width="100%" height="100%" color="0x7a4b1f"/>
+			<Label left="20" top="20" width="320" height="32" text="第二页" fontSize="24" color="0xffffff"/>
+		</Box>
+	</Stack>
+
+	<!-- 5. Scroll：直接放带 y 坐标的子项；背景用兄弟 Quad 垫底 -->
+	<Quad right="40" bottom="40" width="360" height="180" color="0x243044"/>
+	<Scroll id="scroller" right="40" bottom="40" width="360" height="180" scrollYEnable="true" scrollXEnable="false">
+		<Box y="0" width="340" height="60">
+			<Quad width="340" height="56" color="0x355070"/>
+			<Label x="12" y="14" width="300" height="28" text="列表项 1" fontSize="20" color="0xffffff"/>
+		</Box>
+		<!-- 更多子项按 y="64"、"128" ... 往下排 -->
+	</Scroll>
+
+	<!-- 6. 矢量图形 -->
+	<Graphics id="closeIcon" right="56" centerY="0" width="64" height="64"
+	          viewBox="0 0 24 24" color="0xffffff" strokeWidth="2.4" d="M6 6 L18 18 M18 6 L6 18"/>
+	<Graphics id="plate" left="40" top="180" width="280" height="72" viewBox="0 0 280 72">
+		<Polygon points="12,1 279,1 267,71 1,71" fill="0x171a20" stroke="0xd9b875" strokeWidth="2"/>
+		<Circle cx="38" cy="36" r="14" fill="none" stroke="0xd9b875" strokeWidth="2"/>
+		<Rect x="70" y="24" width="160" height="24" radius="6" fill="0x2f6fed"/>
+	</Graphics>
+</Box>
+```
+配套 Haxe（`MainView.hx`）：
+```haxe
+@:build(hx.macro.UIBuilder.build("assets/ui/main.xml"))
+class MainView extends UILoadScene {
+	override function onLoaded():Void {
+		super.onLoaded();
+		btnA.addEventListener(hx.events.MouseEvent.CLICK, (_) -> panelTitle.data = "按钮 A 被点击");
+		btnB.addEventListener(hx.events.MouseEvent.CLICK, (_) -> {
+			pages.currentIndex = (pages.currentIndex + 1) % 2;
+			panelTitle.data = "Stack 当前页：" + pages.currentIndex;
+		});
+	}
+}
+```
+要点（都已实测）：
+- `Stack` **不会自动只显示一页**：所有子页默认都可见、后添加的盖在上面；不设 `currentId` 时切换也不生效。写 `currentId="第一页的id"`，并给每页 `id` 和 `width="100%" height="100%"`。
+- `Scroll` 没有 XML 的 `backgroundColor` 属性（解析器只认 `scrollXEnable` / `scrollYEnable`），要底色就用兄弟节点 `Quad` 垫底，或代码里设 `scroll.backgroundColor`。
+- `Button` 在 XML 里只写 `text` 时背景透明，记得用 `Quad` 垫底或写 `src="assets/ui/btn.png"` 皮肤。
+- 居中面板/浮动层用 `centerX="0" centerY="0"`；HUD 角落用 `left/top` 或 `right/top`；百分比宽高要求父容器尺寸明确（这里父 `Box` 写了固定宽高）。
+
 ## AI 交付前自查
 
 - [ ] XML 只有一个根、标签闭合、属性已转义；根与真实构建入口匹配（`UILoadScene` 用 `<Box width="100%" height="100%">`）。
