@@ -11,7 +11,7 @@ if [ $# -gt 0 ] && [ -d "$1" ]; then
 	shift
 fi
 if [ ! -f "$PROJECT_DIR/project.xml" ] && [ ! -d "$PROJECT_DIR/Export/html5/bin" ]; then
-	echo "未找到项目 $PROJECT_DIR（需要 project.xml 或 Export/html5/bin）" >&2
+	echo "未找到项目 ${PROJECT_DIR}（需要 project.xml 或 Export/html5/bin）" >&2
 	exit 2
 fi
 PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"

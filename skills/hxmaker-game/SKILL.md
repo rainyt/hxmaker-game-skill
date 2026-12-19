@@ -35,8 +35,15 @@ ls "$ENGINE/doc"                                      # 官方文档
 5. **编译**：`bash <skill>/scripts/build.sh MyGame`（默认 html5；失败时读输出的编译错误逐条修）。
 6. **无头验证**：`bash <skill>/scripts/verify.sh MyGame --out shot.png --wait 2500`
    看输出的 `exceptions`、`console`、`failedRequests`，再用 Read 工具查看 `shot.png`。
-   需要点击交互时加 `--click X,Y`（CSS 像素；1280×720 窗口下 = 设计坐标 × 0.6667）。
+   需要点击交互时加 `--click X,Y`（CSS 像素；1280×720 窗口下 = 设计坐标 × 0.6667）；验证键盘控制加 `--hold KeyD:600`（按住该键 600ms 再松开，可重复）。
 7. **迭代**：改代码 → 重新编译 → 重新截图，直到画面和日志都符合需求；最后汇报改了哪些文件、截图路径和验证结果。
+
+## 接入已有项目（不是 scaffold 生成的也能用）
+
+1. 在项目根目录找 `project.xml`（确认 `<source path>`、主类 `<app main>`、资源映射 `<assets ... rename="assets">`、是否启用了 `hxmaker_3d` 等宏）和入口类（`this.init(GameStage, 宽, 高)` 给出设计分辨率）。
+2. 先不改代码，跑 `bash <skill>/scripts/build.sh <项目目录>` 与 `verify.sh` 拿到基线（是否本来就能编译/运行、报什么错）。
+3. 读现有代码风格与资源组织（XML 放哪、界面如何绑定、有没有自定义属性解析或 `moudle.xml`），新代码沿用；不要重命名已有 `id`、别覆盖现有文件。
+4. 运行时路径按项目实际映射写（常见是 `assets/...`）；改了资源要把文件真实放进对应目录。
 
 ## 参考文档索引（按需读取，不要一次全读）
 
@@ -44,7 +51,8 @@ ls "$ENGINE/doc"                                      # 官方文档
 | --- | --- |
 | `references/api-quickref.md` | 查 Haxe API：显示对象、文本、布局、事件、资源、场景、流程、动画、音频、存档（均按当前源码核实） |
 | `references/ui-xml.md` | 新建/修改 XML 界面：标签、属性白名单与交付自查清单 |
-| `references/recipes.md` | 需要完整玩法骨架：按钮点击、键盘移动、场景切换、加载资源、列表、存档、动画、粒子 |
+| `references/recipes.md` | 需要完整玩法骨架：按钮点击、键盘移动、场景切换、加载资源、列表、存档、动画、矢量绘图 |
+| `references/architecture.md` | 做完整小游戏时的结构建议：状态机、每帧顺序、碰撞、数据存档、清理、可验证性 |
 | `references/pitfalls.md` | 坑与文档过时点；写完代码后对照检查 |
 | `references/build-verify.md` | 构建命令、报错含义、无头验证参数与常见问题 |
 | `references/engine-map.md` | 找官方文档或引擎源码位置（doc 列表、包结构、关键类） |
@@ -64,6 +72,7 @@ MyGame/
 - 设计分辨率在 `Main.hx` 的 `init(GameStage, 1920, 1080)`；窗口大小由 `project.xml` 的 `<window width height>` 控制，两者独立。
 - 资源放 `assets/`，配置里 `<assets path="assets" rename="assets" embed="false" />`，代码与 XML 里用 `"assets/..."` 路径。
 - 编译产物在 `Export/html5/bin/`，不要把 `Export/`、`verify*.png`、`.hxmaker-build.log` 提交进 Git。
+- 两个可直接运行的完整示例：`<skill>/../../examples/catch-game/`（接金币小游戏）与 `<skill>/../../examples/ui-kit/`（XML 组件演示）；仓库地址 https://github.com/rainyt/hxmaker-game-skill 。
 
 ## 交付前硬性检查
 

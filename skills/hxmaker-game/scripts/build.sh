@@ -38,7 +38,7 @@ if [ "$code" -eq 0 ]; then
 	exit 0
 fi
 
-echo "[失败] 编译未通过，以下为关键错误（完整日志: $LOG）:" >&2
+echo "[失败] 编译未通过，以下为关键错误（完整日志: ${LOG}）:" >&2
 # 抽取 Haxe 编译错误与常见异常行
 ERRORS="$(grep -nE 'characters [0-9]+-[0-9]+ ?:|Unknown identifier|Type not found|has no field|Missing ;|Unexpected|Uncaught exception|Error:|error:' "$LOG" | grep -v '^.*Called from' | head -40)"
 if [ -n "$ERRORS" ]; then

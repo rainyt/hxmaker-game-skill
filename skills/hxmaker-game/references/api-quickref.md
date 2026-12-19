@@ -305,7 +305,7 @@ Timer.getInstance().stop(id);                                 // 取消
 Timer.getInstance().nextFrame(() -> trace("下一帧"));          // 下一帧
 ```
   （没有 `Timer.delay` 静态方法，旧文档里的写法不存在。）
-- **SoundManager**（`hx/utils/SoundManager.hx`）：`SoundManager.getInstance().playEffect("click")`（已加载的音效名）、`playBGMSound("bgm")`、`stopBGMSound()`、`playEffectFromPath("assets/audio/click.mp3")`、`setEffectEnable(Bool)`、`setMusicEnable(Bool)`。
+- **SoundManager**（`hx/utils/SoundManager.hx`）：`SoundManager.getInstance().playEffect("click")`（按名称从 `UIManager.getSound(id)` 取，所以音效要先经 `Assets` 加载并 `UIManager.bindAssets`）、`playBGMSound("bgm")`、`stopBGMSound()`、`playEffectFromPath("assets/audio/click.mp3")`、`setEffectEnable(Bool)`、`setMusicEnable(Bool)`。
 - **Storage**（`hx/utils/Storage.hx` → openfl 平台为 `hx.core.OpenFLStorage`）：`new Storage()`；`setSaveId("user")`、`setKeyValue(key, value)`、`getKeyValue(key, defaultValue)`、`removeKey(key)`。
 - **DisplayTools**（`hx/utils/DisplayTools.hx`）：`map(container, cb)`、`filter(container, cb)`、`contains(display, target)`。
 - **FPS 调试**：`var fps = new hx.display.FPS(); addChild(fps);`。

@@ -28,6 +28,8 @@
 - **锚点拉伸**：父容器 `layout == null` 才会自动装 `AnchorLayout`；父级已有 HBox/VBox 等排列布局时，不要依赖子项锚点。同一轴 `left`+`right` 会拉伸宽度，`left`+`centerX` 也会拉伸，别混写冲突约束。
 - **百分比依赖父尺寸**：`width="100%"` 的父级必须有明确尺寸（Scene 有舞台尺寸；普通 Box 要先设 `width/height`）。
 - **AnchorLayoutData 字段名**：`horizontalCenter` / `verticalCenter`（不是 `centerX/centerY`）；`isFill` 对应 XML 的 `fill`。
+- **`SceneManager.backScene()` 只在场景栈长度 > 2 时生效**（源码 `if (scenes.length > 2)`）；两个场景之间来回切请直接 `replaceScene(new X())`。
+- **`SoundManager.playEffect(id)` 从 `UIManager.getSound(id)` 取音效**：先 `Assets.loadSound("assets/audio/click.mp3")` 并在完成回调 `UIManager.bindAssets(assets)`（或直接 `playEffectSound(sound)` / `playEffectFromPath(path)`）。
 - **`hx.geom` 不是 openfl.geom**：`Rectangle`、`Point`、`Matrix` 等引擎类型在 `hx.geom` 包（`import hx.geom.Rectangle;`）。混用 `openfl.geom.Rectangle` 会类型不匹配。
 - **XML 路径**：`UIBuilder.build("assets/ui/main.xml")` 在编译期从当前工作目录向上找 6 层，运行时按同一路径读 pack 后的 `assets/...`。因此构建要在项目根目录执行（`build.sh` 已 `cd` 到项目目录），且 `project.xml` 的 `<assets path="assets" rename="assets" .../>` 要与之一致。
 - **XML 里的 `src` 图片**：`<Image src="assets/ui/play.png"/>` 不会自动拼 XML 目录；按文件名（去目录去扩展名）查已加载位图，所以不同目录不要放同名图片。资源必须真实存在，否则运行时报加载失败。

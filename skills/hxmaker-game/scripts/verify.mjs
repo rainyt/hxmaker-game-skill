@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 // 无头 Chrome 验证脚本：本地静态服务器 + CDP 截图 + 收集 console / 异常 / 失败请求
 // 依赖 Node 22+（内置 fetch 与 WebSocket）
+if (typeof fetch !== 'function' || typeof WebSocket !== 'function') {
+  console.error('verify.mjs 需要 Node 22 或更高版本（当前版本缺少内置 fetch/WebSocket）: ' + process.version);
+  process.exit(2);
+}
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

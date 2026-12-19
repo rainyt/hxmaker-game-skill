@@ -31,7 +31,7 @@ for skill in "$SRC"/skills/*/; do
 		if [ "$FORCE" -eq 1 ]; then
 			rm -rf "$dest"
 		else
-			echo "已存在，跳过: $dest（加 --force 覆盖）"
+			echo "已存在，跳过: ${dest}（加 --force 覆盖）"
 			continue
 		fi
 	fi

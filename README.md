@@ -36,7 +36,7 @@ install.sh                     # 链接安装到 ~/.claude/skills
 ## 安装
 
 ```bash
-git clone <本仓库地址> hxmaker-game-skill
+git clone https://github.com/rainyt/hxmaker-game-skill.git
 cd hxmaker-game-skill
 ./install.sh          # 符号链接安装到 ~/.claude/skills/hxmaker-game；--target 可改目录，--copy 复制
 ```
@@ -67,7 +67,7 @@ bash "$S/verify.sh" MyGame --out MyGame/shot.png --wait 2500
 bash "$S/verify.sh" MyGame --out MyGame/click.png --click 105,133   # 点击后再截图
 ```
 
-`verify.sh` 参数：`--out` 截图路径、`--wait` 加载后等待毫秒、`--width/--height` 窗口尺寸、`--click X,Y` 先点击一次、`--eval "js"` 页面求值、`--query "?a=1"`。输出 JSON，`ok`、`exceptions`、`failedRequests` 一目了然；无头浏览器可通过 `CHROME_PATH` 指定。
+`verify.sh` 参数：`--out` 截图路径、`--wait` 加载后等待毫秒、`--width/--height` 窗口尺寸、`--click X,Y` 先点击一次、`--hold KeyD:600` 按住某键指定毫秒后松开、`--eval "js"` 页面求值、`--query "?a=1"`。输出 JSON，`ok`、`exceptions`、`failedRequests` 一目了然；无头浏览器可通过 `CHROME_PATH` 指定。
 
 ## 示例项目
 
