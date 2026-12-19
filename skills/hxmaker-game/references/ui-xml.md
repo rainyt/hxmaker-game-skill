@@ -73,6 +73,7 @@
 ## 资源、样式和复用
 
 - `UIAssets.parseXml` 递归扫描依赖：`Image`、`Button`、`ImageLoader`、`Particle` 的 `src` 不含冒号时按位图路径加载（如 `src="assets/ui/play.png"`），路径**不会**自动拼接 XML 所在目录。位图按「去目录去扩展名」的文件名查找，`UIManager` 与当前资源包都能命中；不同目录避免同名图片。
+- 实测：`<Image src="assets/coin.png" width="72" height="72"/>` 只要文件真实存在于项目的 `assets/coin.png`，构建后就能自动加载显示（无需在 Haxe 里手动 load）；PNG 生成方法见 `recipes.md` 第 10 节。
 - 局部预载：`<sound load="true" path="assets/audio/click.mp3"/>`（`buildItem` 会跳过它）；小写资源节点还有 `bitmapData`、`atlas`、`font`、`spine`。
 - `style="Theme:primary"` 触发同目录 `Theme.xml` 样式加载，节点显式属性优先；只在样式里出现的图片需另行保证可用。
 - `<xml:PlayerPanel id="playerPanel"/>` 扫描同目录 `PlayerPanel.xml`（构建时先查项目的 `moudle.xml` 映射，再查全局/当前包；注意源码拼写是 `moudle`）。被引用文件用可创建的容器作根，避免循环引用。

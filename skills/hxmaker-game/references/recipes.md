@@ -386,3 +386,60 @@ addEventListener(Event.RESIZE, (_:Event) -> {
 });
 ```
 - 优先用锚点（XML 的 `left/right/centerX` 与 `AnchorLayoutData`）或 `width="100%"`/`height="100%"`，少写手算坐标。
+
+## 10. 没有图片素材时：用 Python 生成 PNG 并引用（已验证）
+
+`Quad`/`Graphics` 足够画方块、圆、线、多边形；想要带透明边缘的圆形/像素小人/渐变背景时，可以用 Python 标准库直接写 PNG（不需要 Pillow）：
+
+```python
+# 保存为 tools/make_assets.py 后运行：python3 tools/make_assets.py
+import os, struct, zlib
+
+def write_png(path, w, h, pixel):
+    """pixel(x, y) -> (r, g, b, a)，a 为 0~255 透明度。"""
+    raw = bytearray()
+    for y in range(h):
+        raw.append(0)
+        for x in range(w):
+            r, g, b, a = pixel(x, y)
+            raw += bytes((r, g, b, a))
+    def chunk(tag, data):
+        c = struct.pack(">I", len(data)) + tag + data
+        return c + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+    png = (b"\x89PNG\r\n\x1a\n"
+           + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+           + chunk(b"IEND", b""))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "wb").write(png)
+
+# 64x64 圆形金币：外圈深金、内圈浅金，边缘 1 像素平滑透明
+def coin(x, y):
+    d = ((x - 31.5) ** 2 + (y - 31.5) ** 2) ** 0.5
+    a = max(0.0, min(1.0, 28.0 - d + 0.5))
+    color = (255, 209, 102) if d > 28.0 * 0.72 else (255, 236, 160)
+    return color[0], color[1], color[2], int(255 * a)
+
+write_png("assets/coin.png", 64, 64, coin)
+```
+生成后在 Haxe 或 XML 里引用（两种方式都实测可显示）：
+
+```xml
+<!-- XML：放在 UILoadScene 的布局里即可，UIAssets 会按 src 路径自动加载图片 -->
+<Image id="coinIcon" left="340" top="190" width="72" height="72" src="assets/coin.png"/>
+```
+```haxe
+// Haxe：先加载再绑定到 UIManager，再按名称创建
+var assets = new Assets();
+assets.loadBitmapData("assets/coin.png");
+assets.onComplete((result) -> {
+	UIManager.bindAssets(assets);
+	var coin = new Image("coin");
+	addChild(coin);
+});
+assets.start();
+```
+注意：
+- 生成的文件必须在 `assets/` 目录下真实存在，路径与代码/XML 一致；修改后重新 `build.sh` 才会打进 `Export/html5/bin/assets`。
+- 图片尺寸为像素；`width/height` 在 XML 或代码里可任意缩放显示。像素风图片可设 `smoothing="false"`（XML）或 `image.smoothing = false`。
+- 透明边缘用 alpha 做 1 像素渐变即可得到平滑轮廓，无需额外库。

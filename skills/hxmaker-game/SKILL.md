@@ -51,7 +51,7 @@ ls "$ENGINE/doc"                                      # 官方文档
 | --- | --- |
 | `references/api-quickref.md` | 查 Haxe API：显示对象、文本、布局、事件、资源、场景、流程、动画、音频、存档（均按当前源码核实） |
 | `references/ui-xml.md` | 新建/修改 XML 界面：标签、属性白名单与交付自查清单 |
-| `references/recipes.md` | 需要完整玩法骨架：按钮点击、键盘移动、场景切换、加载资源、列表、存档、动画、矢量绘图 |
+| `references/recipes.md` | 需要完整玩法骨架：按钮点击、键盘移动、场景切换、加载资源、列表、存档、动画、矢量绘图、用 Python 生成 PNG 素材 |
 | `references/architecture.md` | 做完整小游戏时的结构建议：状态机、每帧顺序、碰撞、数据存档、清理、可验证性 |
 | `references/pitfalls.md` | 坑与文档过时点；写完代码后对照检查 |
 | `references/build-verify.md` | 构建命令、报错含义、无头验证参数与常见问题 |
