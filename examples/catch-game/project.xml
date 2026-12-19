@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+	<meta title="接金币示例" package="com.example.catchgame" version="1.0.0" company="hxmaker" />
+	<app main="Main" path="Export" file="CatchGame" />
+	<window width="1280" height="720" background="#10141c" />
+	<source path="Source" />
+	<haxelib name="hxmaker-openfl" />
+	<haxelib name="actuate" />
+	<assets path="assets" rename="assets" embed="false" />
+</project>

@@ -36,6 +36,7 @@ bash <skill>/scripts/verify.sh <项目目录> --out shot.png --wait 2500
 | `--wait <毫秒>` | 页面加载后等待多久再截图（默认 2000；有资源加载/定时器时加大） |
 | `--width <n>` `--height <n>` | 窗口 CSS 像素（默认 1280×720）。设计分辨率 1920×1080 时缩放比 0.6667，点击坐标 = 设计坐标 × 0.6667 |
 | `--click X,Y` | 先等待再在 (X,Y) 派发一次鼠标左键点击，然后截图。可用来验证按钮回调 |
+| `--hold Key:毫秒` | 按住某个键指定毫秒后松开（可重复传入，按顺序执行）。键名：`KeyA`…`KeyZ`、`Digit0`…`Digit9`、`ArrowLeft/Right/Up/Down`、`Space`、`Enter`、`Escape` 等。用于验证键盘控制，如 `--hold KeyD:600` |
 | `--eval "<js>"` | 在页面里求值一个表达式，结果放在输出的 `evalResult` |
 | `--query "?a=1"` | 追加到 URL 的查询串 |
 | `--scale <n>` | devicePixelRatio（默认 1） |
@@ -58,7 +59,8 @@ bash <skill>/scripts/verify.sh <项目目录> --out shot.png --wait 2500
 - 你自己的 `trace()`（含 `haxe.Log.trace` 输出的文件:行号前缀）会出现在 `console` 里——验证流程时可以在关键分支 `trace("OK: xxx")`，再检查 `console`。
 - 截图之后必须用 Read 工具查看 PNG，确认画面元素、文本、位置、交互后状态是否符合需求；**不要只看 `ok: true` 就交差**。
 - 验证交互：例如按钮在设计坐标 (48,168)-(268,232) 之间，1280×720 窗口下点击 `--click 105,133`；点击后的画面变化（文字/分数变化）应从截图里看到。
-- 需要更复杂的交互（多次点击、拖拽、键盘）时：可以改临时用 `--eval` 调用页面 JS，或把关键逻辑写进游戏里用 `trace` 输出状态；也可以在本脚本基础上增加 CDP 步骤（`Input.dispatchMouseEvent`、`Input.dispatchKeyEvent`）。
+- 需要更复杂的交互（多次点击、拖拽）时：可以把关键逻辑写进游戏里用 `trace` 输出状态，再检查 `console`；也可以在本脚本基础上增加 CDP 步骤（`Input.dispatchMouseEvent`、`Input.dispatchKeyEvent`）。
+- 无头 Chrome 走软件渲染，帧率较低，按键按住的实际位移会比真机小，只用来确认输入与逻辑已生效，不要用它测帧率。
 - 找不到 Chrome 时设置环境变量：`CHROME_PATH=/path/to/chrome bash verify.sh ...`。
 
 ## 环境检查

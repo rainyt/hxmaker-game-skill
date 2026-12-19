@@ -19,7 +19,7 @@ const MIME = {
 };
 
 function parseArgs(argv) {
-  const args = { dir: 'Export/html5/bin', out: 'verify.png', wait: 2000, width: 1280, height: 720, scale: 1, click: null, query: '', eval: null };
+  const args = { dir: 'Export/html5/bin', out: 'verify.png', wait: 2000, width: 1280, height: 720, scale: 1, click: null, query: '', eval: null, hold: [] };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     if (!k.startsWith('--')) continue;
@@ -27,13 +27,14 @@ function parseArgs(argv) {
     if (key === 'help') { args.help = true; continue; }
     const v = argv[++i];
     if (key === 'wait' || key === 'width' || key === 'height' || key === 'scale') args[key] = Number(v);
+    else if (key === 'hold') args.hold.push(v);
     else args[key] = v;
   }
   return args;
 }
 const args = parseArgs(process.argv.slice(2));
 if (args.help) {
-  console.log(`用法: node verify.mjs [--dir Export/html5/bin] [--out verify.png] [--wait 2000] [--width 1280] [--height 720] [--scale 1] [--click X,Y] [--query "?a=1"] [--eval "js expression"]`);
+  console.log(`用法: node verify.mjs [--dir Export/html5/bin] [--out verify.png] [--wait 2000] [--width 1280] [--height 720] [--scale 1] [--click X,Y] [--hold KeyD:600] [--query "?a=1"] [--eval "js expression"]`);
   process.exit(0);
 }
 const rootDir = path.resolve(args.dir);
@@ -60,6 +61,20 @@ function freePort() {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const withTimeout = (p, ms, label) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('超时: ' + label)), ms))]);
+
+// 常用按键映射：名称 -> { key, code, vk }
+function describeKey(name) {
+  const special = {
+    Space: [' ', 'Space', 32], Enter: ['Enter', 'Enter', 13], Escape: ['Escape', 'Escape', 27],
+    Tab: ['Tab', 'Tab', 9], Backspace: ['Backspace', 'Backspace', 8],
+    ArrowLeft: ['ArrowLeft', 'ArrowLeft', 37], ArrowUp: ['ArrowUp', 'ArrowUp', 38],
+    ArrowRight: ['ArrowRight', 'ArrowRight', 39], ArrowDown: ['ArrowDown', 'ArrowDown', 40]
+  };
+  if (special[name]) { const [key, code, vk] = special[name]; return { key, code, vk }; }
+  if (/^Key[A-Z]$/.test(name)) return { key: name.slice(3).toLowerCase(), code: name, vk: 65 + name.charCodeAt(3) - 65 };
+  if (/^Digit[0-9]$/.test(name)) return { key: name.slice(5), code: name, vk: 48 + Number(name.slice(5)) };
+  return { key: name, code: name, vk: 0 };
+}
 
 // 本地静态服务器（模拟 lime test html5 的本地站点）
 const server = http.createServer((req, res) => {
@@ -142,6 +157,16 @@ try {
     await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: x * args.scale, y: y * args.scale, button: 'left', clickCount: 1 });
     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x * args.scale, y: y * args.scale, button: 'left', clickCount: 1 });
     await sleep(600);
+  }
+  for (const spec of args.hold) {
+    // --hold KeyD:600 表示按住 KeyD 600 毫秒后松开（可重复传入，按顺序执行）
+    const [name, msText] = String(spec).split(':');
+    const ms = Number(msText || 300);
+    const k = describeKey(name);
+    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: k.key, code: k.code, windowsVirtualKeyCode: k.vk, nativeVirtualKeyCode: k.vk });
+    await sleep(ms);
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k.key, code: k.code, windowsVirtualKeyCode: k.vk, nativeVirtualKeyCode: k.vk });
+    await sleep(120);
   }
   if (args.eval) {
     const r = await send('Runtime.evaluate', { expression: args.eval, returnByValue: true, awaitPromise: true });

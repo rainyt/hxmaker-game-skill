@@ -2,7 +2,7 @@
 # 无头验证：启动本地静态服务器，用无头 Chrome 打开 html5 构建产物，
 # 截图并收集 console / 未捕获异常 / 失败请求。
 # 用法: verify.sh [项目目录=.] [--out 截图.png] [verify.mjs 的其他参数...]
-#   verify.mjs 参数: --wait 2000 --width 1280 --height 720 --scale 1 --click X,Y --query "?a=1" --eval "js"
+#   verify.mjs 参数: --wait 2000 --width 1280 --height 720 --scale 1 --click X,Y --hold KeyD:600 --query "?a=1" --eval "js"
 set -euo pipefail
 
 PROJECT_DIR="."
