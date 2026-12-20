@@ -23,7 +23,7 @@ const MIME = {
 };
 
 function parseArgs(argv) {
-  const args = { dir: 'Export/html5/bin', out: 'verify.png', wait: 2000, width: 1280, height: 720, scale: 1, click: null, clickWait: null, query: '', eval: null, hold: [] };
+  const args = { dir: 'Export/html5/bin', out: 'verify.png', wait: 2000, width: 1280, height: 720, scale: 1, click: null, clickWait: null, query: '', eval: null, hold: [], steps: null, stepsFile: null };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     if (!k.startsWith('--')) continue;
@@ -39,7 +39,10 @@ function parseArgs(argv) {
 }
 const args = parseArgs(process.argv.slice(2));
 if (args.help) {
-  console.log(`用法: node verify.mjs [--dir Export/html5/bin] [--out verify.png] [--wait 2000] [--width 1280] [--height 720] [--scale 1] [--click X,Y] [--click-wait 800] [--hold KeyD:600] [--query "?a=1"] [--eval "js expression"]`);
+  console.log(`用法: node verify.mjs [--dir Export/html5/bin] [--out verify.png] [--wait 2000] [--width 1280] [--height 720] [--scale 1] [--click X,Y] [--click-wait 800] [--hold KeyD:600] [--query "?a=1"] [--eval "js expression"]
+  或:  --steps "wait:500;shot:menu.png;click:640,454;wait:1200;shot:play.png;expect:SNAKE_START"
+       --steps-file scripts/verify-steps.txt   （每行一个步骤，或用分号分隔，忽略空行和 # 注释）
+  步骤: wait:毫秒 | shot:路径.png | click:X,Y | hold:键名:毫秒 | keydown:键名 | keyup:键名 | eval:表达式 | expect:console文本 | waitFor:console文本:超时毫秒`);
   process.exit(0);
 }
 const rootDir = path.resolve(args.dir);
@@ -111,7 +114,7 @@ let chromeErr = '';
 chrome.stderr.on('data', (d) => { chromeErr += String(d); });
 process.on('exit', () => { try { chrome.kill('SIGKILL'); } catch {} try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch {} });
 
-const summary = { url: '', screenshot: path.resolve(args.out), console: [], exceptions: [], failedRequests: [], evalResult: null, ok: true };
+const summary = { url: '', screenshot: path.resolve(args.out), shots: [], console: [], exceptions: [], failedRequests: [], evalResult: null, evals: [], expects: [], ok: true };
 let exitCode = 1;
 try {
   let version = null;
@@ -151,41 +154,125 @@ try {
   });
   const send = (method, params = {}) => withTimeout(new Promise((resolve, reject) => { const id = nextId++; pending.set(id, { resolve, reject }); ws.send(JSON.stringify({ id, method, params })); }), 15000, method);
   await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable'); await send('Network.enable');
+  const consoleText = () => summary.console.map((m) => m.text).join('\n');
+  const clickAt = async (x, y) => {
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: x * args.scale, y: y * args.scale, button: 'left', clickCount: 1 });
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x * args.scale, y: y * args.scale, button: 'left', clickCount: 1 });
+  };
+  const keyEvent = (type, name) => {
+    const k = describeKey(name);
+    return send('Input.dispatchKeyEvent', { type, key: k.key, code: k.code, windowsVirtualKeyCode: k.vk, nativeVirtualKeyCode: k.vk });
+  };
+  const evalInPage = async (label, expression) => {
+    const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) {
+      const text = r.exceptionDetails.exception?.description || r.exceptionDetails.text || 'eval failed';
+      summary.console.push({ type: 'eval-error', text });
+      summary.evals.push({ label, expression, value: null, error: text });
+      summary.evalResult = null;
+    } else {
+      summary.evalResult = r.result?.value ?? r.result?.description ?? null;
+      summary.evals.push({ label, expression, value: summary.evalResult, error: null });
+    }
+    return summary.evalResult;
+  };
+  const takeShot = async (file) => {
+    const target = path.resolve(file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    const shot = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(target, Buffer.from(shot.data, 'base64'));
+    summary.shots.push(target);
+    return target;
+  };
+  const checkExpect = (text, passed, timeout) => {
+    summary.expects.push({ text, passed, timeout: timeout ?? null });
+    if (!passed) summary.ok = false;
+    return passed;
+  };
   await send('Emulation.setDeviceMetricsOverride', { width: args.width, height: args.height, deviceScaleFactor: args.scale, mobile: false });
   const loaded = new Promise((r) => { loadResolve = r; setTimeout(r, 12000); });
   summary.url = `http://127.0.0.1:${webPort}/index.html${args.query}`;
   await send('Page.navigate', { url: summary.url });
   await loaded;
-  await sleep(args.wait);
-  if (args.click) {
-    const [x, y] = String(args.click).split(',').map(Number);
-    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: x * args.scale, y: y * args.scale, button: 'left', clickCount: 1 });
-    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x * args.scale, y: y * args.scale, button: 'left', clickCount: 1 });
-    await sleep(args.clickWait != null ? args.clickWait : Math.min(args.wait, 800));
+  // 读取场景步骤（内联 --steps 或 --steps-file）
+  let stepList = null;
+  if (args.stepsFile) {
+    // 步骤文件按行分隔（因此 eval 表达式里可以写分号），忽略空行与 # 注释
+    const raw = fs.readFileSync(path.resolve(args.stepsFile), 'utf8');
+    stepList = raw.split(/\r?\n/).map((x) => x.trim()).filter((x) => x && !x.startsWith('#'));
+  } else if (args.steps) {
+    stepList = String(args.steps).split(';').map((x) => x.trim()).filter(Boolean);
   }
-  for (const spec of args.hold) {
-    // --hold KeyD:600 表示按住 KeyD 600 毫秒后松开（可重复传入，按顺序执行）
-    const [name, msText] = String(spec).split(':');
-    const ms = Number(msText || 300);
-    const k = describeKey(name);
-    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: k.key, code: k.code, windowsVirtualKeyCode: k.vk, nativeVirtualKeyCode: k.vk });
-    await sleep(ms);
-    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k.key, code: k.code, windowsVirtualKeyCode: k.vk, nativeVirtualKeyCode: k.vk });
-    await sleep(120);
-  }
-  if (args.eval) {
-    const r = await send('Runtime.evaluate', { expression: args.eval, returnByValue: true, awaitPromise: true });
-    if (r.exceptionDetails) {
-      summary.console.push({ type: 'eval-error', text: r.exceptionDetails.exception?.description || r.exceptionDetails.text || 'eval failed' });
-      summary.evalResult = null;
-    } else {
-      summary.evalResult = r.result?.value ?? r.result?.description ?? null;
+
+  if (stepList) {
+    // 场景模式：按步骤依次执行，可穿插多次截图、点击、按键、页面求值与断言
+    let shotCount = 0;
+    for (const raw of stepList) {
+      const idx = raw.indexOf(':');
+      const action = idx === -1 ? raw : raw.slice(0, idx);
+      const rest = idx === -1 ? '' : raw.slice(idx + 1);
+      if (action === 'wait') {
+        await sleep(Number(rest) || 0);
+      } else if (action === 'shot') {
+        await takeShot(rest || args.out);
+        shotCount++;
+      } else if (action === 'click') {
+        const [x, y] = rest.split(',').map(Number);
+        await clickAt(x, y);
+      } else if (action === 'hold') {
+        const parts = rest.split(':');
+        const name = parts[0];
+        const ms = Number(parts[1] || 300);
+        await keyEvent('rawKeyDown', name);
+        await sleep(ms);
+        await keyEvent('keyUp', name);
+      } else if (action === 'keydown') {
+        await keyEvent('rawKeyDown', rest.trim());
+      } else if (action === 'keyup') {
+        await keyEvent('keyUp', rest.trim());
+      } else if (action === 'eval') {
+        await evalInPage('step', rest);
+      } else if (action === 'expect') {
+        const found = consoleText().includes(rest);
+        checkExpect(rest, found, null);
+      } else if (action === 'waitFor') {
+        const cut = rest.lastIndexOf(':');
+        const text = cut > 0 ? rest.slice(0, cut) : rest;
+        const timeout = cut > 0 ? Number(rest.slice(cut + 1)) || 3000 : 3000;
+        const until = Date.now() + timeout;
+        let found = consoleText().includes(text);
+        while (!found && Date.now() < until) {
+          await sleep(100);
+          found = consoleText().includes(text);
+        }
+        checkExpect(text, found, timeout);
+      } else {
+        throw new Error('未知步骤: ' + raw);
+      }
     }
+    if (shotCount === 0) await takeShot(args.out);
+  } else {
+    await sleep(args.wait);
+    if (args.click) {
+      const [x, y] = String(args.click).split(',').map(Number);
+      await clickAt(x, y);
+      await sleep(args.clickWait != null ? args.clickWait : Math.min(args.wait, 800));
+    }
+    for (const spec of args.hold) {
+      // --hold KeyD:600 表示按住 KeyD 600 毫秒后松开（可重复传入，按顺序执行）
+      const [name, msText] = String(spec).split(':');
+      const ms = Number(msText || 300);
+      await keyEvent('rawKeyDown', name);
+      await sleep(ms);
+      await keyEvent('keyUp', name);
+      await sleep(120);
+    }
+    if (args.eval) await evalInPage('arg', args.eval);
+    await takeShot(args.out);
   }
-  const shot = await send('Page.captureScreenshot', { format: 'png' });
-  fs.writeFileSync(summary.screenshot, Buffer.from(shot.data, 'base64'));
+  if (summary.shots.length > 0) summary.screenshot = summary.shots[summary.shots.length - 1];
   try { ws.close(); } catch {}
-  exitCode = summary.exceptions.length > 0 ? 1 : 0;
+  exitCode = summary.exceptions.length > 0 || !summary.ok ? 1 : 0;
 } catch (e) {
   summary.ok = false;
   summary.error = String(e && e.stack || e);

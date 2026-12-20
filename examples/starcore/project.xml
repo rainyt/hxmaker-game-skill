@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+	<meta title="星核幸存者" package="com.example.starcore" version="1.0.0" company="hxmaker" />
+	<app main="Main" path="Export" file="StarCore" />
+	<window width="1280" height="720" background="#0a0e17" />
+	<source path="Source" />
+	<haxelib name="hxmaker-openfl" />
+	<haxelib name="actuate" />
+	<assets path="assets" rename="assets" embed="false" />
+</project>

@@ -1,0 +1,21 @@
+# 星核幸存者 · 死亡/重开/返回菜单流程（用调试参数快速结算）
+# bash ../../skills/hxmaker-game/scripts/verify.sh . --query "?speed=4&hp=10&nolevel=1" --steps-file verify-scenario-gameover.txt --out shots/last.png
+wait:500
+click:640,512
+wait:600
+expect:STARCORE_START
+waitFor:STARCORE_GAME_OVER:15000
+wait:500
+shot:shots/gameover.png
+click:520,462
+wait:800
+shot:shots/retry.png
+expect:STARCORE_START
+hold:Escape:80
+wait:400
+shot:shots/paused.png
+expect:STARCORE_PAUSED
+click:640,506
+wait:500
+shot:shots/menu.png
+expect:STARCORE_MENU

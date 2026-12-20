@@ -33,11 +33,14 @@
 - **`hx.geom` 不是 openfl.geom**：`Rectangle`、`Point`、`Matrix` 等引擎类型在 `hx.geom` 包（`import hx.geom.Rectangle;`）。混用 `openfl.geom.Rectangle` 会类型不匹配。
 - **XML 路径**：`UIBuilder.build("assets/ui/main.xml")` 在编译期从当前工作目录向上找 6 层，运行时按同一路径读 pack 后的 `assets/...`。因此构建要在项目根目录执行（`build.sh` 已 `cd` 到项目目录），且 `project.xml` 的 `<assets path="assets" rename="assets" .../>` 要与之一致。
 - **XML 里的 `src` 图片**：`<Image src="assets/ui/play.png"/>` 不会自动拼 XML 目录；按文件名（去目录去扩展名）查已加载位图，所以不同目录不要放同名图片。资源必须真实存在，否则运行时报加载失败。
-- **`UILoadScene` 的 `onLoaded()` 之前** 控件尚未创建，访问成员会得到 null 报错。
+- **`UILoadScene` 的 `onLoaded()` 之前** 控件尚未创建，访问成员会得到 null 报错。推荐在 MainView 里从 `onLoaded()` 调用 `onUiReady` 回调，GameStage 在那里做第一次显示同步（先接回调再 `addChild(view)`）。
+- **XML 不解析 `mouseClickEnabled` 与 `wordWrap`**：可点击的自定义卡片（`Box`）在 `onLoaded()` 里补 `mouseClickEnabled = true; mouseChildren = false; addEventListener(MouseEvent.CLICK, ...)`；需要自动换行的 `Label` 在代码里设 `wordWrap = true`。
 - **`Stack` 默认不隐藏任何一页**：所有子页都会显示（后添加的盖在上面），且子页没有 `id` 时切换 `currentIndex` 不生效。写 `currentId="pageA"` 并给每页 `id` 与 `width="100%" height="100%"`。
 - **`Scroll` 的 XML 属性只有 `scrollXEnable` / `scrollYEnable`**；`backgroundColor` 等要在 Haxe 里设置，或用兄弟 `Quad` 垫底。
 - **`Button` 没设 `src` 皮肤时背景透明**：XML 里要配一个 `Quad` 垫底（或代码里 `btn.skin = {up: bitmapData}`），否则只能看到文字。
 - **在 `Box` 上用百分比宽高**前，父 `Box` 必须有确定的 `width/height`（Scene/UILoadScene 自带舞台尺寸；普通 `Box` 忘了设宽高时子项的 `100%` 会是 0）。
+- **玩家/主角会被后添加的敌人盖住**：显示顺序按添加顺序绘制；把敌人/子弹/经验放进单独的 `entityLayer`，玩家节点加在它之后，粒子再之后，界面最后。别把所有节点都直接 `addChild` 到同一个容器。
+- **离散按键不要只依赖轮询**：`KeyboardTools.isKeyDown` 每帧采样一次，短按可能落在两帧之间被漏掉；冲刺/暂停/选卡/重开用 `KeyboardEvent.KEY_DOWN` 事件并做 0.25 秒防重复（按住时的重复 keydown 会反复触发暂停）。事件监听加在 `Hxmaker.topView` 上：键盘事件会先派发给“焦点对象所属舞台”的焦点对象（点过的按钮可能占着焦点），监听全局舞台在任何焦点下都能收到。连续移动仍用 `KeyboardTools` 轮询。
 
 ## C. 资源与构建
 

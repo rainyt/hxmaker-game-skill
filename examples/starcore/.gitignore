@@ -1,0 +1,6 @@
+Export/
+.project.xml
+.DS_Store
+*.log
+verify*.png
+shots/

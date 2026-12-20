@@ -1,0 +1,91 @@
+<Box width="100%" height="100%">
+	<!-- ============ HUD（游戏中/暂停时显示） ============ -->
+	<Box id="hudLayer" width="100%" height="100%" visible="false">
+		<!-- 生命条 -->
+		<Quad x="24" y="20" width="260" height="22" color="0x1b2230"/>
+		<Quad id="hpFill" x="26" y="22" width="256" height="18" color="0xff6b8a"/>
+		<Label id="hpLabel" x="24" y="46" width="320" height="24" text="生命 100 / 100" fontSize="18" color="0xffffff"/>
+		<!-- 经验条与等级 -->
+		<Quad x="24" y="78" width="260" height="14" color="0x1b2230"/>
+		<Quad id="xpFill" x="26" y="80" width="1" height="10" color="0x64d8ff"/>
+		<Label id="levelLabel" x="24" y="96" width="320" height="24" text="等级 1" fontSize="18" color="0x8be9fd"/>
+		<!-- 顶部居中：时间 / 击杀 / 精英提示 -->
+		<Label id="timeLabel" x="490" y="18" width="300" height="44" text="00:00" fontSize="34" color="0xffffff" hAlign="center"/>
+		<Label id="killLabel" x="490" y="62" width="300" height="26" text="击杀 0" fontSize="18" color="0x9fb3c8" hAlign="center"/>
+		<Label id="eliteLabel" x="440" y="92" width="400" height="30" text="精英来袭！" fontSize="22" color="0xc77dff" hAlign="center" visible="false"/>
+		<!-- 底部：冲刺状态 / 操作提示 -->
+		<Label id="dashLabel" x="24" y="672" width="320" height="26" text="冲刺 就绪" fontSize="18" color="0x44e6d4"/>
+		<Label id="hudHintLabel" x="720" y="674" width="536" height="24" text="WASD / 方向键 移动 · 空格 冲刺 · Esc 暂停" fontSize="16" color="0x65758a" hAlign="center"/>
+	</Box>
+
+	<!-- ============ 主菜单 ============ -->
+	<Box id="menuLayer" width="100%" height="100%">
+		<Quad width="100%" height="100%" color="0x060911" alpha="0.86"/>
+		<Label x="340" y="120" width="600" height="100" text="星核幸存者" fontSize="80" color="0xffffff" hAlign="center"/>
+		<Label x="340" y="226" width="600" height="36" text="在无尽的虫潮中活下去，越久越强" fontSize="24" color="0x8be9fd" hAlign="center"/>
+		<Label id="menuBestLabel" x="340" y="276" width="600" height="30" text="最佳纪录：尚未开始" fontSize="20" color="0xffd166" hAlign="center"/>
+		<Label x="290" y="326" width="700" height="30" text="WASD / 方向键 移动 · 自动开火 · 空格 冲刺 · Esc 暂停" fontSize="18" color="0x9fb3c8" hAlign="center"/>
+		<Quad x="520" y="390" width="240" height="52" color="0x1d2a3d"/>
+		<Button id="soundBtn" x="520" y="390" width="240" height="52" text="音效：开" fontSize="20" color="0xcfd8e3"/>
+		<Quad x="520" y="470" width="240" height="68" color="0x2f6fed"/>
+		<Button id="startBtn" x="520" y="470" width="240" height="68" text="开始游戏" fontSize="28" color="0xffffff"/>
+	</Box>
+
+	<!-- ============ 升级三选一 ============ -->
+	<Box id="levelUpLayer" width="100%" height="100%" visible="false">
+		<Quad width="100%" height="100%" color="0x050811" alpha="0.82"/>
+		<Label x="240" y="84" width="800" height="56" text="等级提升！选择一项强化" fontSize="44" color="0xffd166" hAlign="center"/>
+		<Label x="240" y="146" width="800" height="28" text="点击卡片，或按数字键 1 / 2 / 3 选择" fontSize="20" color="0x9fb3c8" hAlign="center"/>
+
+		<Box id="card0" x="106" y="196" width="340" height="380">
+			<Quad id="card0Bg" x="0" y="0" width="340" height="380" color="0x18263a"/>
+			<Label x="20" y="14" width="300" height="24" text="①" fontSize="20" color="0x65758a"/>
+			<Label id="card0Name" x="20" y="46" width="300" height="40" text="强化名称" fontSize="30" color="0xffd166" hAlign="center"/>
+			<Label id="card0Level" x="20" y="96" width="300" height="26" text="Lv.0 → Lv.1" fontSize="20" color="0x8be9fd" hAlign="center"/>
+			<Label id="card0Desc" x="26" y="146" width="288" height="180" text="效果描述" fontSize="21" color="0xcfd8e3"/>
+			<Label x="20" y="340" width="300" height="24" text="点击卡片或按 1 选择" fontSize="16" color="0x65758a" hAlign="center"/>
+		</Box>
+
+		<Box id="card1" x="470" y="196" width="340" height="380">
+			<Quad id="card1Bg" x="0" y="0" width="340" height="380" color="0x18263a"/>
+			<Label x="20" y="14" width="300" height="24" text="②" fontSize="20" color="0x65758a"/>
+			<Label id="card1Name" x="20" y="46" width="300" height="40" text="强化名称" fontSize="30" color="0xffd166" hAlign="center"/>
+			<Label id="card1Level" x="20" y="96" width="300" height="26" text="Lv.0 → Lv.1" fontSize="20" color="0x8be9fd" hAlign="center"/>
+			<Label id="card1Desc" x="26" y="146" width="288" height="180" text="效果描述" fontSize="21" color="0xcfd8e3"/>
+			<Label x="20" y="340" width="300" height="24" text="点击卡片或按 2 选择" fontSize="16" color="0x65758a" hAlign="center"/>
+		</Box>
+
+		<Box id="card2" x="834" y="196" width="340" height="380">
+			<Quad id="card2Bg" x="0" y="0" width="340" height="380" color="0x18263a"/>
+			<Label x="20" y="14" width="300" height="24" text="③" fontSize="20" color="0x65758a"/>
+			<Label id="card2Name" x="20" y="46" width="300" height="40" text="强化名称" fontSize="30" color="0xffd166" hAlign="center"/>
+			<Label id="card2Level" x="20" y="96" width="300" height="26" text="Lv.0 → Lv.1" fontSize="20" color="0x8be9fd" hAlign="center"/>
+			<Label id="card2Desc" x="26" y="146" width="288" height="180" text="效果描述" fontSize="21" color="0xcfd8e3"/>
+			<Label x="20" y="340" width="300" height="24" text="点击卡片或按 3 选择" fontSize="16" color="0x65758a" hAlign="center"/>
+		</Box>
+	</Box>
+
+	<!-- ============ 暂停 ============ -->
+	<Box id="pauseLayer" width="100%" height="100%" visible="false">
+		<Quad width="100%" height="100%" color="0x050811" alpha="0.7"/>
+		<Label x="340" y="210" width="600" height="70" text="已暂停" fontSize="64" color="0xffffff" hAlign="center"/>
+		<Label x="340" y="300" width="600" height="30" text="按 Esc 或 P 继续游戏" fontSize="22" color="0x9fb3c8" hAlign="center"/>
+		<Quad x="520" y="386" width="240" height="60" color="0x2f6fed"/>
+		<Button id="resumeBtn" x="520" y="386" width="240" height="60" text="继续游戏" fontSize="24" color="0xffffff"/>
+		<Quad x="520" y="462" width="240" height="60" color="0x243044"/>
+		<Button id="pauseMenuBtn" x="520" y="462" width="240" height="60" text="返回主菜单" fontSize="24" color="0xffffff"/>
+	</Box>
+
+	<!-- ============ 结算 ============ -->
+	<Box id="overLayer" width="100%" height="100%" visible="false">
+		<Quad width="100%" height="100%" color="0x050811" alpha="0.82"/>
+		<Label x="340" y="150" width="600" height="80" text="挑战结束" fontSize="66" color="0xffffff" hAlign="center"/>
+		<Label id="overStatsLabel" x="240" y="252" width="800" height="36" text="存活 00:00 · 击杀 0 · 等级 1" fontSize="26" color="0xffd166" hAlign="center"/>
+		<Label id="overRecordLabel" x="240" y="300" width="800" height="32" text="" fontSize="24" color="0x8be9fd" hAlign="center"/>
+		<Quad x="420" y="420" width="200" height="64" color="0x2f6fed"/>
+		<Button id="retryBtn" x="420" y="420" width="200" height="64" text="再来一局" fontSize="24" color="0xffffff"/>
+		<Quad x="660" y="420" width="200" height="64" color="0x243044"/>
+		<Button id="menuBtn" x="660" y="420" width="200" height="64" text="主菜单" fontSize="24" color="0xffffff"/>
+		<Label x="240" y="512" width="800" height="28" text="按 R 也可以快速重来" fontSize="18" color="0x65758a" hAlign="center"/>
+	</Box>
+</Box>

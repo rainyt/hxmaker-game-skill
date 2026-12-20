@@ -114,6 +114,25 @@ else
 	bad "snake 编译"; tail -10 "$TMP/snake-build.log"
 fi
 
+echo "== 9. 示例项目 starcore（完整游戏：主流程 + 结算流程场景） =="
+if bash "$S/build.sh" "$ROOT/examples/starcore" > "$TMP/starcore-build.log" 2>&1; then
+	ok "starcore 编译成功"
+	( cd "$ROOT/examples/starcore" && bash "$S/verify.sh" . --query "?speed=3" --steps-file verify-scenario.txt --out "$TMP/starcore-main-last.png" ) > "$TMP/starcore-main.json" 2>&1 || true
+	if grep -q '"ok": true' "$TMP/starcore-main.json" && ! grep -q '"passed": false' "$TMP/starcore-main.json"; then
+		ok "starcore 主流程场景通过（开始→升级三选一→选卡→暂停→继续→冲刺）"
+	else
+		bad "starcore 主流程场景"; tail -25 "$TMP/starcore-main.json"
+	fi
+	( cd "$ROOT/examples/starcore" && bash "$S/verify.sh" . --query "?speed=4&hp=10&nolevel=1" --steps-file verify-scenario-gameover.txt --out "$TMP/starcore-over-last.png" ) > "$TMP/starcore-over.json" 2>&1 || true
+	if grep -q '"ok": true' "$TMP/starcore-over.json" && ! grep -q '"passed": false' "$TMP/starcore-over.json"; then
+		ok "starcore 结算流程场景通过（死亡→结算→重开→暂停→返回主菜单）"
+	else
+		bad "starcore 结算流程场景"; tail -25 "$TMP/starcore-over.json"
+	fi
+else
+	bad "starcore 编译"; tail -10 "$TMP/starcore-build.log"
+fi
+
 echo ""
 echo "自检结束：通过 $pass 项，失败 $fail 项"
 [ "$fail" -eq 0 ]

@@ -1,0 +1,28 @@
+# 星核幸存者 · 主流程无头验证（从 examples/starcore 目录运行）
+# bash ../../skills/hxmaker-game/scripts/verify.sh . --query "?speed=3" --steps-file verify-scenario.txt --out shots/last.png
+# 设计分辨率 1280x720、窗口 1280x720，点击坐标为设计坐标：开始 (640,512)，中间升级卡 (640,386)，暂停菜单 (640,506)
+wait:500
+click:640,512
+wait:600
+expect:STARCORE_START
+wait:1500
+shot:shots/play.png
+waitFor:STARCORE_LEVEL_UP:12000
+wait:300
+shot:shots/levelup.png
+click:640,386
+wait:800
+expect:STARCORE_UPGRADE
+shot:shots/after-upgrade.png
+hold:Escape:80
+wait:400
+shot:shots/paused.png
+expect:STARCORE_PAUSED
+hold:Escape:80
+wait:400
+waitFor:STARCORE_RESUMED:2000
+hold:Space:80
+wait:300
+expect:STARCORE_DASH
+wait:1500
+shot:shots/mid.png

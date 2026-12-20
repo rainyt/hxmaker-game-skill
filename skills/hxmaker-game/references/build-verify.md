@@ -60,8 +60,32 @@ bash <skill>/scripts/verify.sh <项目目录> --out shot.png --wait 2500
 - 你自己的 `trace()`（含 `haxe.Log.trace` 输出的文件:行号前缀）会出现在 `console` 里——验证流程时可以在关键分支 `trace("OK: xxx")`，再检查 `console`。
 - 截图之后必须用 Read 工具查看 PNG，确认画面元素、文本、位置、交互后状态是否符合需求；**不要只看 `ok: true` 就交差**。
 - 验证交互：例如按钮在设计坐标 (48,168)-(268,232) 之间，1280×720 窗口下点击 `--click 105,133`；点击后的画面变化（文字/分数变化）应从截图里看到。
-- 需要更复杂的交互（多次点击、拖拽）时：可以把关键逻辑写进游戏里用 `trace` 输出状态，再检查 `console`；也可以在本脚本基础上增加 CDP 步骤（`Input.dispatchMouseEvent`、`Input.dispatchKeyEvent`）。
+- 需要多步交互（完整游戏流程）时用「场景模式」跑一整条链并断言状态，见下一节。
 - 无头 Chrome 走软件渲染，帧率较低，按键按住的实际位移会比真机小，只用来确认输入与逻辑已生效，不要用它测帧率。
+
+## 场景模式（`--steps` / `--steps-file`）：验证完整游戏流程
+
+```bash
+bash <skill>/scripts/verify.sh . --query "?speed=3" --steps-file verify-scenario.txt --out shots/last.png
+bash <skill>/scripts/verify.sh . --query "?speed=3" --steps "wait:500;click:640,512;wait:800;expect:GAME_START;shot:shots/play.png"
+```
+步骤用 `;` 分隔（内联 `--steps`）或**每行一步**（`--steps-file`，`#` 开头为注释；文件里 `eval` 表达式可以包含分号）。按顺序执行：
+
+| 步骤 | 说明 |
+| --- | --- |
+| `wait:毫秒` | 等待（真实时间） |
+| `shot:路径.png` | 截图存到指定路径；相对路径相对当前工作目录，目录会自动创建；每次截图都记入 `shots` |
+| `click:X,Y` | 在 CSS 像素 (X,Y) 派发一次鼠标左键点击（设计坐标 × 缩放比，1280 窗口 / 1920 设计 = ×0.6667） |
+| `hold:键名:毫秒` | 按住某键指定毫秒后松开（一次完整的按下+抬起）；键名同 `--hold` |
+| `keydown:键名` / `keyup:键名` | 单独按下/抬起（用于长按移动等） |
+| `eval:JS表达式` | 在页面求值，结果（最后一项 `evalResult` 与全部 `evals`）写进输出 |
+| `expect:文本` | 断言此刻已收集的 console 文本包含该子串（建议先 `wait` 100ms 以上等日志到达）；结果记入 `expects`，失败则 `ok=false`、退出码 1 |
+| `waitFor:文本:超时毫秒` | 反复等待直到 console 出现该文本或超时，结果同样记入 `expects`；适合等异步事件（升级弹窗、结算） |
+
+输出 JSON 在原有字段基础上增加 `shots`（全部截图路径）、`expects`（每条断言 `{text, passed, timeout}`）、`evals`。`screenshot` 为最后一张截图；若场景里没有 `shot` 步骤，结束时会按 `--out` 自动截一张。
+- 推荐做法：项目根目录放 `verify-scenario.txt`（主流程）与 `verify-scenario-gameover.txt`（结算/重开/返回菜单），并配合游戏内的调试开关（如 `?speed=3&hp=10&nolevel=1`）让完整流程稳定、可重复地在十几秒内跑完。完整示例见 `examples/starcore/verify-scenario*.txt` 与 `references/complete-game-playbook.md`。
+- 典型步骤：`wait`（界面加载）→ `click` 开始 → `wait` → `expect:XXX_START` → `shot` → `waitFor:XXX_LEVEL_UP:12000` → `shot` → `click` 选卡 → `expect:XXX_UPGRADE` → `hold:Escape:80` → `expect:XXX_PAUSED` → `shot`。
+- 最后仍必须**逐张 Read 查看截图**：按钮是否被遮挡、文字是否溢出、升级/结算界面是否正常显示。
 - 找不到 Chrome 时设置环境变量：`CHROME_PATH=/path/to/chrome bash verify.sh ...`。
 
 ## 环境检查
