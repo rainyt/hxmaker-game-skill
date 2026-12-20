@@ -5,25 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hxmaker-game-skill 示例游戏</title>
 <style>
-  body { margin: 0; min-height: 100vh; background: #10141c; color: #e8edf4; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  body { margin: 0; min-height: 100vh; background: #10141c; color: #e8edf4; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 0; box-sizing: border-box; }
   h1 { font-size: 34px; margin: 0 0 8px; }
-  p { color: #9fb3c8; margin: 0 0 28px; }
-  .grid { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; padding: 0 16px; }
-  a.card { display: block; width: 280px; padding: 22px 24px; border-radius: 14px; background: #1b2230; color: inherit; text-decoration: none; border: 1px solid #2a3547; transition: border-color .15s, transform .15s; }
+  p { color: #9fb3c8; margin: 0 0 28px; text-align: center; }
+  .grid { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; max-width: 1080px; padding: 0 16px; }
+  a.card { display: block; width: 240px; padding: 22px 22px; border-radius: 14px; background: #1b2230; color: inherit; text-decoration: none; border: 1px solid #2a3547; transition: border-color .15s, transform .15s; }
   a.card:hover { border-color: #2f6fed; transform: translateY(-2px); }
+  a.card.featured { border-color: #c77dff; background: #211c33; }
   .tag { display: inline-block; font-size: 12px; color: #8be9fd; border: 1px solid #2a4a5c; border-radius: 999px; padding: 1px 10px; margin-bottom: 10px; }
+  .featured .tag { color: #e9c9ff; border-color: #6b4a8c; }
   .name { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
   .desc { color: #9fb3c8; font-size: 14px; line-height: 1.6; }
-  footer { margin-top: 28px; color: #65758a; font-size: 13px; }
-  code { color: #ffd166; }
+  footer { margin-top: 28px; color: #65758a; font-size: 13px; text-align: center; padding: 0 16px; }
 </style>
 </head>
 <body>
   <h1>hxmaker-game-skill 示例游戏</h1>
-  <p>用 Claude Code 技能 hxmaker-game 开发并验证的三个可玩示例（Haxe + Hxmaker，HTML5 构建）</p>
+  <p>用 Claude Code 技能 hxmaker-game 开发并验证的四个可玩示例（Haxe + Hxmaker，HTML5 构建）</p>
   <div class="grid">
+    <a class="card featured" href="starcore/">
+      <span class="tag">完整游戏 · 推荐</span>
+      <div class="name">星核幸存者</div>
+      <div class="desc">WASD / 方向键移动，自动瞄准开火，空格冲刺，Esc 暂停。4 种敌人与定时精英、8 种可叠加强化三选一、经验与回复掉落、最佳纪录存档、静音开关、粒子/飘字/震屏，程序生成音效。</div>
+    </a>
     <a class="card" href="snake/">
-      <span class="tag">推荐先玩</span>
+      <span class="tag">经典休闲</span>
       <div class="name">贪吃蛇</div>
       <div class="desc">方向键 / WASD 转向，空格暂停，R 重开。吃到金币 +10 分并加速，撞墙或撞到自己结束，最高分自动存档。</div>
     </a>
